@@ -22,6 +22,7 @@ for _d in ("cohort", "filab", "analysis", "analysis/revision",
     os.makedirs(os.path.join(ROOT, _d), exist_ok=True)
 
 
+os.environ["PGPASSWORD"] = os.environ.get("FILAB_DB_PASSWORD", "")
 CONN = dict(**_DB_AUTH)
 def conn(db):
     c = CONN.copy(); c["dbname"] = db

@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """ARD-excluded sensitivity: recompute ALL manuscript numbers on non-ARD cohort."""
-import os, warnings, numpy as np, pandas as pd
+import warnings, numpy as np, pandas as pd
 import statsmodels.api as sm, statsmodels.formula.api as smf
 from sklearn.metrics import roc_auc_score, brier_score_loss
 from scipy.stats import chi2
+import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repository root (parent of code/)
 for _d in ("cohort", "filab", "analysis", "analysis/revision",

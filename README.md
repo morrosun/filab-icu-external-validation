@@ -13,19 +13,18 @@ The study asks two separate questions, and answers them separately:
 
 Discrimination transported moderately well (AUC 0.714 in NWICU, 0.736 in eICU). Calibration
 did not transport unmodified (observed-to-expected ratio 1.17 and calibration-in-the-large
-0.20 in NWICU). We report both results as they are; the code here reproduces every number,
-table and figure in the manuscript. Version v2.0.0 adds the R2 revision analyses: a 24 h
-landmark, a uniform 0-24 h laboratory window, a harmonized 14-item panel, testing-intensity
-adjustment, patient-level bootstrap intervals for calibration, and optimism correction by
-full-model refitting.
+0.20 in NWICU). We report both results as they are. This repository contains the extraction
+and statistical-analysis code only; it deliberately does not contain patient-level data,
+aggregate result tables, rendered figures, or any manuscript/response text.
 
 ## Repository layout
 
 ```
-code/          analysis pipeline (Python 3, PostgreSQL)
-results/       aggregate result tables (no patient-level rows)
-figures/       final manuscript figures
+code/          extraction and analysis scripts (Python 3, PostgreSQL)
 ```
+
+Output directories (`cohort/`, `filab/`, `analysis/`, `figures/`) are created when the scripts
+run and are gitignored.
 
 ### code/ — pipeline order
 
@@ -44,29 +43,11 @@ to `analysis/`, `cohort/` and `filab/` (all gitignored).
 | 7. Revision analyses | `revision_analysis.py`, `_revision_ext.py`, `_revision_tables.py`, `table2_auc_ci.py`, `_rev5_tables.py`, `_extended_30d.py` | Calibration (slope, CITL, O:E with Poisson CI), bootstrap AUC, DCA, cluster-robust SE |
 | 8. Database audits | `_db_*.py`, `_rev7_*.py`, `_rev8_s6b.py`, `_frozen_coef_table.py` | ARD code contamination check, NWICU death-date audit, 14-item harmonized panel, early-death sensitivity, per-laboratory missingness |
 | 9. ARD sensitivity (superseded) | `_recompute_nonard*.py`, `_recompute_rev2_*.py` | Full recomputation on an ARD-excluded cohort. Kept for transparency; **not** the analysis reported in the manuscript |
-| 10. R2 frozen revision pipeline | `rev_common.py`, `stage1_testing_intensity.py`, `stage2_window_0_24h.py`, `stage3_landmark.py`, `stage4_optimism_calibration.py`, `stage7_common_sample.py` | Testing intensity and 14/14 panel, uniform 0-24 h window, 24 h landmark, bootstrap optimism correction, shared harmonized-panel sample. All paths are derived from `__file__`; no drive letter or username is embedded |
+| 10. R3 revision analyses | `rev_common.py`, `stage1_testing_intensity.py`–`stage4_optimism_calibration.py`, `stage7_common_sample.py`, `stage8_nwicu_date_sensitivity.py`, `stage9_oe_bootstrap.py`, `figure3_r3_update.py` | Testing-intensity adjustment, 0–24 h window, landmark analysis, optimism/calibration, common-sample analysis, NWICU date boundary sensitivity, patient-level O:E bootstrap, and Figure 3 label update |
 
 Scripts whose names start with `_` are the revision-stage analyses, run in the order of the
-manuscript's revision history. The final numbers come from stage 7–8 and from the frozen R2
-pipeline in stage 10.
-
-### results/ — aggregate tables
-
-| File | Manuscript location |
-|---|---|
-| `baseline_table1.csv` | Table 1 (baseline characteristics) |
-| `hierarchical_models_mimiciv.csv`, `incremental_value_mimiciv.csv`, `rev2_increment_ci.csv` | Table 2 / Figure 2 (M1–M4, incremental value) |
-| `external_validation_frozen.csv`, `frozen_coefficients_full.csv`, `calibration_points.csv` | Table 3 / Figure 3 (frozen-coefficient external validation) |
-| `dca_mimiciv.csv`, `dca_plot_mimiciv.csv`, `dca_mimic.csv` | Figure S2 (decision curve) |
-| `per_lab_missingness.csv`, `db_audit/per_lab_missingness_final.csv` | Figure S1 (missingness heatmap) |
-| `sens_lowmissing_*.csv` | Supplementary tables S6–S7 (restricted and 14-item panels) |
-| `ard_subgroup_performance.csv`, `rev2_ard_analysis.csv`, `ard_icd_codes.csv` | Supplementary ARD analyses (code contamination audit) |
-| `attrition_counts.csv` | Figure 1 (flow diagram) |
-| `revision/stage*_results.json` | Frozen R2 stage outputs (all estimates are cohort-level aggregates; no patient rows) |
-| `_root/*` (`results/`) | 30-day and readmission outcomes, era/COVID/subtype sensitivity |
-
-Every file in `results/` is a decile-, threshold- or model-level summary. No row corresponds
-to a patient.
+manuscript's revision history. The final numbers come from stage 7–9. Run outputs are written
+to gitignored local directories, so neither result tables nor figures are committed here.
 
 ## Data access
 
@@ -87,7 +68,7 @@ and `eicu_crd`. NWICU tables are referenced as `nwicu.*`, `icu.*` and `hosp.*`.
 ```bash
 python -m pip install -r requirements.txt
 
-export FILAB_DB_HOST=localhost
+export FILAB_DB_HOST=localhost      # default 127.0.0.1
 export FILAB_DB_PORT=5432
 export FILAB_DB_USER=postgres
 export FILAB_DB_PASSWORD=           # no default, must be set
@@ -123,11 +104,13 @@ must be deleted before entering real data.
 
 ## Deliberately not included
 
-- **Patient-level data.** Every `.csv` produced by the pipeline is per-hospitalization and is
-  excluded. Only identifier-free aggregates are published, in `results/`.
-- **Manuscript and supplementary builders.** The scripts that assemble the Word documents,
-  declare author contributions, and generate the ethics application are not reproducibility
-  artefacts, and they embed unpublished text. They are held by the authors.
+- **Patient-level data.** All per-hospitalization outputs produced by the pipeline are
+  excluded. The only CSV is a blank validation template with two synthetic example rows.
+- **Aggregate result tables and rendered figures.** These are local analysis outputs, not
+  extraction/analysis code, and are excluded from this release.
+- **Manuscript, supplementary and response builders.** The scripts that assemble the Word
+  documents and the reviewer response are not reproducibility artefacts and embed unpublished
+  text. They are held by the authors.
 - **Exploratory item-mapping scratch scripts.** They only document how laboratory `itemid`s
   were identified and are superseded by `build_filab.py`.
 
