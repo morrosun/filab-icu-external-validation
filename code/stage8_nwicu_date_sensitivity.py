@@ -7,7 +7,9 @@ base case and bound the uncertainty by placing the death at the earliest (00:00)
 and latest (23:59) moment of the recorded date, then exclude any death that would
 fall within 24 h of ICU admission and re-evaluate frozen-coefficient performance.
 
-Uses only archived local CSV/JSON (no database required).
+Requires the patient-level NWICU landmark table (landmark_hosp_nwicu.csv), which
+cannot be redistributed under the PhysioNet data use agreement; credentialed users
+must regenerate it with stage3_landmark.py from the source database.
 Outputs: analysis/stage8/stage8_nwicu_date_sensitivity.json
 """
 import os, sys, json
@@ -21,7 +23,7 @@ ANA = os.path.join(ZY, "analysis")
 OUT = os.path.join(REV, "analysis", "stage8")
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, HERE)
-from rev_common import frozen_predict, performance, fit_or
+from rev_common import frozen_predict, performance, fit_or, cluster_indices, resample_indices
 
 LM = os.path.join(REV, "analysis", "stage3", "landmark_hosp_nwicu.csv")
 S3 = json.load(open(os.path.join(REV, "analysis", "stage3", "stage3_results.json"), encoding="utf-8"))
@@ -42,15 +44,37 @@ d["h_latest"] = (d["deathtime"].dt.normalize() + pd.Timedelta(hours=23, minutes=
                  - d["intime"]).dt.total_seconds() / 3600
 
 
+def oe_bootstrap(y, p, groups, B=1000, seed=0):
+    """Patient-level percentile bootstrap for O:E (same method as stage9)."""
+    y = np.asarray(y, float)
+    p = np.asarray(p, float)
+    _, idx = cluster_indices(groups)
+    rng = np.random.default_rng(seed)
+    reps = []
+    for ii in resample_indices(idx, B, rng):
+        e_b = p[ii].sum()
+        if e_b > 0:
+            reps.append(y[ii].sum() / e_b)
+    reps = np.asarray(reps)
+    return float(np.percentile(reps, 2.5)), float(np.percentile(reps, 97.5))
+
+
 def evaluate(df, label, seed):
     p = frozen_predict(COEF, df, fi_col="fi10", fi10=True)
     perf = performance(df["died"], p, df["_pid"], B=1000, seed=seed)
+    # O:E interval: patient-level bootstrap (replaces the Poisson interval
+    # returned by performance(), so that all R3 O:E intervals use one method)
+    poisson_lo, poisson_hi = perf["oe_lo"], perf["oe_hi"]
+    # seed 91005 = the seed stage9 uses for landmark_nwicu, so the base-case
+    # O:E interval is identical to Table 4 / stage9 (single source)
+    oe_lo, oe_hi = oe_bootstrap(df["died"], p, df["_pid"], B=1000, seed=91005)
     local, _ = fit_or(df, "died ~ fi10 + age + male", "fi10", cluster="_pid")
     return dict(label=label, n=int(len(df)), deaths=int(df["died"].sum()),
                 auc=perf["auc"], auc_lo=perf["auc_lo"], auc_hi=perf["auc_hi"],
                 slope=perf["slope"], slope_lo=perf["slope_lo"], slope_hi=perf["slope_hi"],
                 citl=perf["citl"], citl_lo=perf["citl_lo"], citl_hi=perf["citl_hi"],
-                oe=perf["oe"], oe_lo=perf["oe_lo"], oe_hi=perf["oe_hi"],
+                oe=perf["oe"], oe_lo=round(oe_lo, 4), oe_hi=round(oe_hi, 4),
+                oe_poisson_lo=poisson_lo, oe_poisson_hi=poisson_hi,
                 fi_or=local)
 
 
@@ -74,7 +98,9 @@ RES = {
 }
 
 RES["results"] = {}
-scenarios = [("base", "h_base", 48100), ("earliest", "h_earliest", 48200),
+# base-case seed = stage3 role_A seed for NWICU (43100 + 1) so AUC/slope/CITL CIs
+# equal Table 4; O:E bootstrap seed = stage9 seed for landmark_nwicu (set in evaluate)
+scenarios = [("base", "h_base", 43101), ("earliest", "h_earliest", 48200),
              ("latest", "h_latest", 48300)]
 for label, col, seed in scenarios:
     reclass = (d["died"] == 1) & (d[col] < 24)
