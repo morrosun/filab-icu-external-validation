@@ -127,12 +127,11 @@ statsmodels 0.14, scikit-learn 1.4, scipy 1.11, matplotlib 3.8.
 
 If you use this code, please cite the article and the archived release of this repository.
 The concept DOI resolves to the latest version; each release has its own version DOI.
-The current code-only release is v3.0.1: https://doi.org/10.5281/zenodo.25109063
-(concept DOI: https://doi.org/10.5281/zenodo.23729245). The earlier version-specific DOI
-for v2.0.0 is https://doi.org/10.5281/zenodo.24577585, which remains the DOI cited in the
-manuscript's Data availability statement until that section is updated. This README is a
-living document; the archived state of each version is frozen in its Git tag and Zenodo
-record.
+The current code-only release is v3.0.2: https://doi.org/10.5281/zenodo.25140241
+(concept DOI: https://doi.org/10.5281/zenodo.23729245). The version-specific DOI for the
+aggregate result tables is v2.0.0: https://doi.org/10.5281/zenodo.24577585, cited in the
+manuscript's Data availability statement. This README is a living document; the archived
+state of each version is frozen in its Git tag and Zenodo record.
 
 ## License
 
