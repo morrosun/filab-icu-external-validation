@@ -1,0 +1,124 @@
+{
+  "stage": 8,
+  "purpose": "Conservative sensitivity to date-only death timing in NWICU (R3 reviewer concern)",
+  "variables": {
+    "death_date_source": "hosp.admissions.deathtime (date part = dod, NWICU date-only mortality date)",
+    "icu_admission_time": "icu.icustays.intime",
+    "hospital_discharge": "hosp.admissions.dischtime",
+    "landmark_rule": "hospital observation >=24 h after ICU admission and no death <24 h",
+    "early_death_rule": "died == 1 and (deathtime - intime) < 24 h",
+    "outcome": "in-hospital death after the landmark"
+  },
+  "assumptions": {
+    "base": "recorded deathtime as stored in hosp.admissions.deathtime",
+    "earliest": "death placed at 00:00 of the recorded death date (most conservative)",
+    "latest": "death placed at 23:59 of the recorded death date"
+  },
+  "coefficients": {
+    "Intercept": -6.754951,
+    "fi10": 0.49545,
+    "age": 0.032685,
+    "male": -0.035977
+  },
+  "results": {
+    "base": {
+      "label": "base",
+      "n": 10359,
+      "deaths": 1219,
+      "auc": 0.6847,
+      "auc_lo": 0.669,
+      "auc_hi": 0.7001,
+      "slope": 0.7529,
+      "slope_lo": 0.683,
+      "slope_hi": 0.8219,
+      "citl": 0.0653,
+      "citl_lo": 0.0045,
+      "citl_hi": 0.1294,
+      "oe": 1.0543,
+      "oe_lo": 1.0029,
+      "oe_hi": 1.1093,
+      "oe_poisson_lo": 0.9967,
+      "oe_poisson_hi": 1.1151,
+      "fi_or": {
+        "n": 10359,
+        "term": "fi10",
+        "OR": 1.471,
+        "lo": 1.42,
+        "hi": 1.525,
+        "p": 0.0,
+        "auc_apparent": 0.6866,
+        "se_type": "cluster-robust"
+      },
+      "reclassified_as_early_deaths": 0,
+      "excluded_hospitalizations": 0
+    },
+    "earliest": {
+      "label": "earliest",
+      "n": 10277,
+      "deaths": 1137,
+      "auc": 0.6747,
+      "auc_lo": 0.6574,
+      "auc_hi": 0.6915,
+      "slope": 0.7071,
+      "slope_lo": 0.634,
+      "slope_hi": 0.7782,
+      "citl": 0.0012,
+      "citl_lo": -0.0711,
+      "citl_hi": 0.0649,
+      "oe": 1.0009,
+      "oe_lo": 0.9484,
+      "oe_hi": 1.0562,
+      "oe_poisson_lo": 0.9444,
+      "oe_poisson_hi": 1.0608,
+      "fi_or": {
+        "n": 10277,
+        "term": "fi10",
+        "OR": 1.439,
+        "lo": 1.388,
+        "hi": 1.492,
+        "p": 0.0,
+        "auc_apparent": 0.6766,
+        "se_type": "cluster-robust"
+      },
+      "reclassified_as_early_deaths": 82,
+      "excluded_hospitalizations": 82
+    },
+    "latest": {
+      "label": "latest",
+      "n": 10359,
+      "deaths": 1219,
+      "auc": 0.6847,
+      "auc_lo": 0.668,
+      "auc_hi": 0.7015,
+      "slope": 0.7529,
+      "slope_lo": 0.6807,
+      "slope_hi": 0.8273,
+      "citl": 0.0653,
+      "citl_lo": -0.0016,
+      "citl_hi": 0.1261,
+      "oe": 1.0543,
+      "oe_lo": 1.0029,
+      "oe_hi": 1.1093,
+      "oe_poisson_lo": 0.9967,
+      "oe_poisson_hi": 1.1151,
+      "fi_or": {
+        "n": 10359,
+        "term": "fi10",
+        "OR": 1.471,
+        "lo": 1.42,
+        "hi": 1.525,
+        "p": 0.0,
+        "auc_apparent": 0.6866,
+        "se_type": "cluster-robust"
+      },
+      "reclassified_as_early_deaths": 0,
+      "excluded_hospitalizations": 0
+    }
+  },
+  "boundary_deaths": {
+    "n": 82,
+    "h_base_min": 24.033333333333335,
+    "h_base_max": 44.583333333333336,
+    "description": "Deaths whose classification as <24 h depends on the assumed time of day"
+  }
+}

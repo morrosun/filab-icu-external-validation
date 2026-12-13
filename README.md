@@ -106,8 +106,10 @@ must be deleted before entering real data.
 
 - **Patient-level data.** All per-hospitalization outputs produced by the pipeline are
   excluded. The only CSV is a blank validation template with two synthetic example rows.
-- **Aggregate result tables and rendered figures.** These are local analysis outputs, not
-  extraction/analysis code, and are excluded from this release.
+- **Aggregate result tables and rendered figures.** Except for the two revision outputs in
+  `results/revision/` (the NWICU date-boundary sensitivity and the patient-level O:E bootstrap
+  summaries, which contain aggregate values only), these are local analysis outputs and are not
+  included in this release.
 - **Manuscript, supplementary and response builders.** The scripts that assemble the Word
   documents and the reviewer response are not reproducibility artefacts and embed unpublished
   text. They are held by the authors.
@@ -127,7 +129,8 @@ statsmodels 0.14, scikit-learn 1.4, scipy 1.11, matplotlib 3.8.
 
 If you use this code, please cite the article and the archived release of this repository.
 The concept DOI resolves to the latest version; each release has its own version DOI.
-The current code-only release is v3.0.2: https://doi.org/10.5281/zenodo.25140241
+The current release is v3.0.3 (code plus the two revision result files in `results/revision/`);
+the previous code-only release is v3.0.2: https://doi.org/10.5281/zenodo.25140241
 (concept DOI: https://doi.org/10.5281/zenodo.23729245). The version-specific DOI for the
 aggregate result tables is v2.0.0: https://doi.org/10.5281/zenodo.24577585, cited in the
 manuscript's Data availability statement. This README is a living document; the archived

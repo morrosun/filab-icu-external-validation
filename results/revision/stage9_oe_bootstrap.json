@@ -1,0 +1,79 @@
+{
+  "stage": 9,
+  "bootstrap_unit": "patient (subject_id / uniquepid)",
+  "replicates": 1000,
+  "coefficients": {
+    "Intercept": -6.754950967359679,
+    "fi10": 0.49545045751343525,
+    "age": 0.03268471380098464,
+    "male": -0.03597721581013887
+  },
+  "cohorts": {
+    "mimiciv": {
+      "n": 45656,
+      "deaths": 6176,
+      "expected": 6176.0,
+      "oe": 1.0,
+      "oe_boot_lo": 0.9774,
+      "oe_boot_hi": 1.0213,
+      "oe_poisson_lo": 0.9754,
+      "oe_poisson_hi": 1.0253,
+      "replicates": 1000
+    },
+    "nwicu": {
+      "n": 10816,
+      "deaths": 1439,
+      "expected": 1231.95,
+      "oe": 1.1681,
+      "oe_boot_lo": 1.1115,
+      "oe_boot_hi": 1.2191,
+      "oe_poisson_lo": 1.1092,
+      "oe_poisson_hi": 1.23,
+      "replicates": 1000
+    },
+    "eicu": {
+      "n": 56544,
+      "deaths": 6887,
+      "expected": 6907.42,
+      "oe": 0.997,
+      "oe_boot_lo": 0.976,
+      "oe_boot_hi": 1.0173,
+      "oe_poisson_lo": 0.9738,
+      "oe_poisson_hi": 1.0209,
+      "replicates": 1000
+    },
+    "landmark_mimiciv": {
+      "n": 43887,
+      "deaths": 5136,
+      "expected": 5838.85,
+      "oe": 0.8796,
+      "oe_boot_lo": 0.8593,
+      "oe_boot_hi": 0.9009,
+      "oe_poisson_lo": 0.8559,
+      "oe_poisson_hi": 0.904,
+      "replicates": 1000
+    },
+    "landmark_nwicu": {
+      "n": 10359,
+      "deaths": 1219,
+      "expected": 1156.23,
+      "oe": 1.0543,
+      "oe_boot_lo": 1.0029,
+      "oe_boot_hi": 1.1093,
+      "oe_poisson_lo": 0.9967,
+      "oe_poisson_hi": 1.1152,
+      "replicates": 1000
+    },
+    "landmark_eicu": {
+      "n": 55053,
+      "deaths": 6220,
+      "expected": 6672.26,
+      "oe": 0.9322,
+      "oe_boot_lo": 0.9109,
+      "oe_boot_hi": 0.9535,
+      "oe_poisson_lo": 0.9093,
+      "oe_poisson_hi": 0.9557,
+      "replicates": 1000
+    }
+  }
+}
